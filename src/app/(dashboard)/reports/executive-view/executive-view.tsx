@@ -437,11 +437,11 @@ export function ExecutivePerformanceView({
                     { label: "0-3 Days (Low Risk)", val: execData.operationalSignals.backlogAgeBreakdown.zeroToThree, color: "bg-[var(--success)]", pct: totalOpenBacklog > 0 ? (execData.operationalSignals.backlogAgeBreakdown.zeroToThree / totalOpenBacklog) * 100 : 0 },
                     { label: "3-7 Days (Medium Risk)", val: execData.operationalSignals.backlogAgeBreakdown.threeToSeven, color: "bg-[var(--info)]", pct: totalOpenBacklog > 0 ? (execData.operationalSignals.backlogAgeBreakdown.threeToSeven / totalOpenBacklog) * 100 : 0 },
                     { label: "7-14 Days (High Risk)", val: execData.operationalSignals.backlogAgeBreakdown.sevenToFourteen, color: "bg-[var(--warning)]", pct: totalOpenBacklog > 0 ? (execData.operationalSignals.backlogAgeBreakdown.sevenToFourteen / totalOpenBacklog) * 100 : 0 },
-                    { label: "&gt;14 Days (Chronic Backlog)", val: execData.operationalSignals.backlogAgeBreakdown.overFourteen, color: "bg-[var(--destructive)]", pct: totalOpenBacklog > 0 ? (execData.operationalSignals.backlogAgeBreakdown.overFourteen / totalOpenBacklog) * 100 : 0 },
+                    { label: ">14 Days (Chronic Backlog)", val: execData.operationalSignals.backlogAgeBreakdown.overFourteen, color: "bg-[var(--destructive)]", pct: totalOpenBacklog > 0 ? (execData.operationalSignals.backlogAgeBreakdown.overFourteen / totalOpenBacklog) * 100 : 0 },
                   ].map((item, idx) => (
                     <div key={idx} className="space-y-1">
                       <div className="flex justify-between font-semibold">
-                        <span dangerouslySetInnerHTML={{ __html: item.label }} />
+                        <span>{item.label}</span>
                         <span>{item.val} issues</span>
                       </div>
                       <div className="h-2 rounded bg-[var(--background)] overflow-hidden">
