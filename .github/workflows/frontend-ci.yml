@@ -1,6 +1,9 @@
-name: Frontend CI
+name: Frontend CI & SonarQube SAST
 
 on:
+  push:
+    branches:
+      - main
   pull_request:
     branches:
       - main
@@ -25,3 +28,25 @@ jobs:
 
       - name: Run Build
         run: npm run build
+
+  sonarqube-sast:
+    name: SonarQube SAST & Code Quality Gate
+    needs: build-check
+    runs-on: ubuntu-latest
+    if: ${{ secrets.SONAR_TOKEN != '' }}
+
+    steps:
+      - name: Checkout Code (Full History for Blame & New Code Period)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: SonarQube SAST Scan
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || 'https://sonarcloud.io' }}
+        with:
+          args: >
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION || 'thameeshi' }}
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY || 'Thameeshi_frontend-support-division-system' }}
