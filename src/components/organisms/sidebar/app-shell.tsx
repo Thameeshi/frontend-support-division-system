@@ -196,24 +196,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       reconnectionDelay: 1500,
     });
 
-    socket.on("connect", () => {
-      console.log("Notification socket connected");
-    });
-
-    (window as any).globalSocket = socket;
-
     socket.on("new_notification", (notification: any) => {
       queryClient.invalidateQueries({ queryKey: ["/notifications"] });
+
+      // Validate notification link is a safe internal relative path (prevent open redirect / javascript: URI)
+      const safeLink =
+        typeof notification.relatedLink === "string" && /^\/(?!\/)/.test(notification.relatedLink)
+          ? notification.relatedLink
+          : null;
 
       // Display premium browser toast
       toast(notification.title || "New Alert", {
         description: notification.message,
-        action: notification.relatedLink ? {
-          label: "View",
-          onClick: () => {
-            window.location.href = notification.relatedLink;
-          }
-        } : undefined,
+        action: safeLink
+          ? {
+              label: "View",
+              onClick: () => {
+                window.location.assign(safeLink);
+              },
+            }
+          : undefined,
       });
     });
 

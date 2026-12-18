@@ -27,8 +27,9 @@ async function getBranding() {
     if (res.ok) {
       return await res.json();
     }
-  } catch (e) {
-    // Fallback if backend is unreachable during build or run
+  } catch {
+    // Backend may be unreachable during static build or cold boot; fall back to default theme
+    return null;
   }
   return null;
 }
@@ -69,7 +70,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const branding = await getBranding();
-  const primaryColor = branding?.primaryColor || "#2dae47"; // default to seeded brand color
+  const rawColor = typeof branding?.primaryColor === "string" ? branding.primaryColor.trim() : "";
+  const primaryColor = /^#[0-9A-Fa-f]{6}$/.test(rawColor) ? rawColor : "#2dae47"; // strict hex allowlist (ISP-03/06)
   const secondaryColor = adjustColorBrightness(primaryColor, 15);
   const primaryHover = adjustColorBrightness(primaryColor, -15);
   const primaryLight = primaryColor + "1a";
